@@ -1,0 +1,715 @@
+/*
+ * Los partes de trabajo en papel llevan tres copias: blanca, amarilla y rosa. Aquí también. Blanco es
+ * lo normal, amarillo lo que espera al cliente y rosa lo que se ha pasado de plazo. No hay más
+ * colores de estado, para que esos dos se vean de lejos.
+ */
+@font-face {
+  font-family: "Archivo";
+  src: url("archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+:root {
+  --mesa: #dde2ea;
+  --blanca: #ffffff;
+  --amarilla: #fff3b4;
+  --rosa: #ffdbe1;
+  --tinta: #1b2338;
+  --tinta-suave: #56607a;
+  --calco: #2a3f9e;
+  --linea: #b8c1d3;
+  --rojo: #a81c39;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--mesa);
+  color: var(--tinta);
+  font: 400 1rem/1.5 "Archivo", system-ui, sans-serif;
+}
+
+a {
+  color: var(--calco);
+  text-underline-offset: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--calco);
+  outline-offset: 2px;
+}
+
+h1 {
+  font-size: 1.75rem;
+  font-weight: 750;
+  font-stretch: 88%;
+  line-height: 1.15;
+}
+
+h2 {
+  font-size: 1.15rem;
+  line-height: 1.25;
+}
+
+h3 {
+  font-size: 1rem;
+  margin-top: 1.25rem;
+}
+
+small,
+.soft {
+  color: var(--tinta-suave);
+  font-size: 0.9rem;
+}
+
+/* ----- Cabecera ----- */
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 1.5rem;
+  padding: 0 1.5rem;
+  background: var(--calco);
+  color: #fff;
+}
+
+.bar nav {
+  display: flex;
+  overflow-x: auto;
+}
+
+.bar nav a {
+  padding: 0.85rem 0.9rem 0.6rem;
+  border-bottom: 4px solid transparent;
+  color: #fff;
+  text-decoration: none;
+}
+
+.bar nav a[aria-current] {
+  border-color: var(--amarilla);
+  font-weight: 650;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.35rem 0;
+}
+
+.who button {
+  border-color: #ffffff80;
+  background: none;
+  color: #fff;
+  padding: 0.25rem 0.7rem;
+}
+
+main {
+  max-width: 76rem;
+  margin-inline: auto;
+  padding: 1.75rem 1.5rem 4rem;
+}
+
+.title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.crumb {
+  margin-bottom: 0.5rem;
+}
+
+.flash {
+  margin-bottom: 1.25rem;
+  padding: 0.7rem 1rem;
+  background: var(--tinta);
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.flash.error {
+  background: var(--rojo);
+}
+
+/* ----- Botones y formularios ----- */
+
+button,
+.button {
+  display: inline-block;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--calco);
+  border-radius: 3px;
+  background: var(--calco);
+  color: #fff;
+  font: 600 1rem/1.4 "Archivo", system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button.plain {
+  background: var(--blanca);
+  color: var(--calco);
+}
+
+button.link {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--calco);
+  font-weight: 400;
+  text-decoration: underline;
+}
+
+input:not([type="radio"], [type="checkbox"]),
+select,
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.2rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid #7e89a3;
+  border-radius: 3px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.stack {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+.stack > * {
+  width: 100%;
+}
+
+.stack > button {
+  width: auto;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+}
+
+.choices {
+  border: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+}
+
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+
+.inline label {
+  flex: 1 1 9rem;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(14rem, 2fr) repeat(auto-fit, minmax(9rem, 1fr));
+  align-items: end;
+  gap: 0.9rem;
+  margin: 1.25rem 0;
+  font-size: 0.95rem;
+}
+
+.js [data-autosubmit] > button {
+  display: none;
+}
+
+/* ----- Hojas ----- */
+
+.sheet {
+  background: var(--blanca);
+  padding: 1.25rem 1.5rem;
+  border-radius: 3px;
+}
+
+h1 + .sheet,
+.title-row + .sheet,
+.sheet + .sheet,
+.sheet + .columns,
+.columns + .sheet {
+  margin-top: 1.25rem;
+}
+
+.narrow {
+  max-width: 42rem;
+}
+
+.sheet h2 {
+  margin-bottom: 0.75rem;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.columns > .sheet {
+  margin-top: 0;
+}
+
+.plain-list {
+  list-style: none;
+  padding: 0;
+}
+
+.plain-list li {
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.plain-list li:last-child {
+  border: 0;
+}
+
+.empty {
+  text-align: center;
+  padding-block: 3rem;
+}
+
+/* ----- Listas: cada fila es una hoja ----- */
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 1.25rem;
+}
+
+.tabs a {
+  padding: 0.45rem 0.9rem;
+  border-radius: 3px;
+  background: var(--blanca);
+  text-decoration: none;
+}
+
+.tabs .tab-overdue {
+  background: var(--rosa);
+}
+
+.tabs .tab-waiting {
+  background: var(--amarilla);
+}
+
+.tabs a[aria-current] {
+  box-shadow: inset 0 -3px var(--calco);
+  color: var(--tinta);
+  font-weight: 650;
+}
+
+.list {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 3px;
+}
+
+.list th {
+  padding: 0.25rem 0.8rem;
+  text-align: left;
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: var(--tinta-suave);
+}
+
+.list td {
+  padding: 0.65rem 0.8rem;
+  background: var(--blanca);
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+
+.list .late td {
+  background: var(--rosa);
+}
+
+.list .waiting td {
+  background: var(--amarilla);
+}
+
+.list .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.what a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.what a:hover {
+  text-decoration: underline;
+}
+
+.what small {
+  display: block;
+  color: inherit;
+  opacity: 0.8;
+}
+
+.deadline {
+  white-space: nowrap;
+}
+
+.late .deadline,
+.priority.urgent {
+  color: var(--rojo);
+  font-weight: 700;
+}
+
+.priority.high {
+  font-weight: 700;
+}
+
+.nobody {
+  font-style: italic;
+}
+
+.list.small {
+  border-collapse: collapse;
+}
+
+.list.small td,
+.list.small th {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid var(--linea);
+}
+
+/* ----- El parte ----- */
+
+.job {
+  padding: 0;
+}
+
+.job.late {
+  background: var(--rosa);
+}
+
+.job.waiting {
+  background: var(--amarilla);
+}
+
+.job header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 0.5rem 1.5rem;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 2px solid var(--tinta);
+}
+
+.job-number {
+  font-size: 1.75rem;
+  font-weight: 750;
+  font-stretch: 75%;
+  color: var(--calco);
+  font-variant-numeric: tabular-nums;
+}
+
+.job-deadline {
+  text-align: right;
+}
+
+.job-deadline span {
+  display: block;
+}
+
+.job.late .job-deadline span {
+  color: var(--rojo);
+  font-weight: 700;
+}
+
+.job-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+}
+
+.job-body > section {
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.job-body > section > p:not(.said-by) {
+  max-width: 44rem;
+  overflow-wrap: anywhere;
+}
+
+.job-body > aside {
+  padding: 1.25rem 1.5rem 1.5rem;
+  border-left: 1px solid #1b233840;
+}
+
+.said-by {
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+.events {
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0;
+  border-top: 1px solid #1b233840;
+}
+
+.events li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #1b233840;
+  overflow-wrap: anywhere;
+}
+
+.events .note {
+  padding-left: 0.9rem;
+  border-left: 4px solid var(--calco);
+}
+
+.events .change {
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+.actions {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+dl dt {
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+dl dd {
+  margin: 0 0 0.6rem;
+  overflow-wrap: anywhere;
+}
+
+.specs {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.4rem 1.25rem;
+}
+
+.specs dd {
+  margin: 0;
+}
+
+/* ----- Informes ----- */
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0;
+}
+
+.counts li {
+  flex: 1 1 11rem;
+  background: var(--blanca);
+  border-radius: 3px;
+}
+
+.counts .late {
+  background: var(--rosa);
+}
+
+.counts .waiting {
+  background: var(--amarilla);
+}
+
+.counts a {
+  display: block;
+  padding: 0.8rem 1.1rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.counts b {
+  font-size: 1.75rem;
+  font-stretch: 80%;
+  margin-right: 0.25rem;
+}
+
+.chart-scroll {
+  overflow-x: auto;
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  min-width: 34rem;
+}
+
+.chart line {
+  stroke: var(--linea);
+}
+
+.chart text {
+  fill: var(--tinta-suave);
+  font-size: 12px;
+  text-anchor: middle;
+}
+
+.chart .in,
+.key-in::before {
+  fill: #aab6d6;
+  background: #aab6d6;
+}
+
+.chart .out,
+.key-out::before {
+  fill: var(--calco);
+  background: var(--calco);
+}
+
+.legend {
+  display: flex;
+  gap: 1.25rem;
+  font-size: 0.9rem;
+}
+
+.legend span::before {
+  content: "";
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.4em;
+}
+
+details {
+  margin-top: 0.75rem;
+}
+
+summary {
+  color: var(--calco);
+  cursor: pointer;
+}
+
+/* ----- Entrada ----- */
+
+.login {
+  max-width: 24rem;
+  margin: 12vh auto 0;
+  padding: 2rem;
+}
+
+.login h1 {
+  margin-bottom: 1.25rem;
+}
+
+.demo {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--linea);
+}
+
+.demo p {
+  margin-bottom: 0.75rem;
+}
+
+.demo button {
+  padding-inline: 0.8rem;
+}
+
+/* ----- Pantallas pequeñas: cada fila pasa a ser una tarjeta ----- */
+
+@media (width < 48rem) {
+  main {
+    padding-inline: 1rem;
+  }
+
+  .bar {
+    padding-inline: 0.5rem;
+  }
+
+  .who {
+    padding-inline: 0.5rem;
+  }
+
+  .filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .filters label:first-of-type {
+    grid-column: 1 / -1;
+  }
+
+  .job header,
+  .job-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .job-deadline {
+    text-align: left;
+  }
+
+  .job-body > aside {
+    order: -1;
+    border-left: 0;
+    border-bottom: 1px solid #1b233840;
+  }
+
+  .list:not(.small) thead {
+    display: none;
+  }
+
+  .list:not(.small) tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 0.9rem;
+    margin-bottom: 0.4rem;
+    padding: 0.8rem 1rem;
+    background: var(--blanca);
+  }
+
+  .list:not(.small) tr.late {
+    background: var(--rosa);
+  }
+
+  .list:not(.small) tr.waiting {
+    background: var(--amarilla);
+  }
+
+  .list:not(.small),
+  .list:not(.small) tbody {
+    display: block;
+  }
+
+  .list:not(.small) td {
+    display: block;
+    padding: 0;
+    background: none;
+  }
+
+  .list:not(.small) .what {
+    flex: 1 1 80%;
+  }
+
+  .list:not(.small) td:empty {
+    display: none;
+  }
+}
