@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        php: ["8.3", "8.5"]
+    services:
+      db:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: gestor_test
+          MYSQL_USER: gestor
+          MYSQL_PASSWORD: gestor
+          MYSQL_RANDOM_ROOT_PASSWORD: "1"
+        ports: ["3307:3306"]
+        options: --health-cmd "mysql -ugestor -pgestor -h127.0.0.1 gestor_test -e 'SELECT 1'" --health-interval 3s --health-retries 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_mysql, mbstring, curl
+          tools: phpunit, phpstan
+      - run: phpstan analyse --no-progress
+      - run: phpunit
+
+  inventario:
+    name: Script de inventario
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Probarlo con el PowerShell que trae Windows
+        shell: powershell
+        run: |
+          $datos = .\scripts\Inventario.ps1 -SoloMostrar | ConvertFrom-Json
+          $datos | Format-List
+          foreach ($campo in 'tipo', 'marca', 'modelo', 'serie', 'nombre', 'sistema', 'procesador', 'ram_gb', 'disco_gb') {
+            if (-not $datos.$campo) { throw "Falta $campo" }
+          }
+      - name: Revisar el estilo
+        shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -Force
+          Invoke-ScriptAnalyzer -Path scripts -EnableExit
+
+  docker:
+    name: Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up --build --detach --wait
+      - name: Mandar un inventario de mentira, de principio a fin
+        run: |
+          docker compose exec -T db mysql -ugestor -pgestor gestor -e \
+            "INSERT INTO api_tokens (customer_id, token_hash, created_at) VALUES (1, SHA2('prueba', 256), NOW())"
+          curl --fail --silent --header 'Authorization: Bearer prueba' http://127.0.0.1:8080/api/inventario \
+            --json '{"tipo": "laptop", "marca": "Dell", "modelo": "Latitude", "serie": "CI-1"}' | tee respuesta.json
+          grep --quiet equipo respuesta.json
+      - if: failure()
+        run: docker compose logs
